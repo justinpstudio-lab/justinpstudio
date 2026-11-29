@@ -17,6 +17,9 @@ function initMap() {
     maxBounds: [[-85, -Infinity], [85, Infinity]]
   });
   L.control.zoom({ position: 'bottomright' }).addTo(map);
+  // Drop the optional "Leaflet" credit; the OpenStreetMap one below is
+  // required by their license, so it stays (styled small in style.css).
+  map.attributionControl.setPrefix(false);
 
   // OpenStreetMap tiles: free, no account or key needed. They're
   // grayed out in css/style.css (.leaflet-tile-pane) to match the site.
