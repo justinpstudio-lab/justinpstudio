@@ -1,0 +1,6 @@
+# Mac system files
+.DS_Store
+
+# Full-size originals waiting for tools/add_photos.py (never published)
+incoming/*
+!incoming/.gitkeep

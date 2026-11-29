@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Justin P — Photography</title>
+  <meta name="description" content="Landscape and city photography by Justin P.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Karla:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="header-overlay" data-page="home">
+  <header class="site-header">
+    <a href="index.html" class="site-title">Justin P</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">&#9776;</button>
+    <nav class="site-nav" id="site-nav">
+      <a href="index.html" aria-current="page">Home</a>
+      <a href="series.html">Series</a>
+      <a href="landscapes.html">Landscapes</a>
+      <a href="cityscapes.html">Cityscapes</a>
+      <a href="map.html">Map</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero-rotator" id="hero" aria-label="Featured photos"></section>
+
+    <section class="section" id="series-strip">
+      <div class="section-head">
+        <h2>Series</h2>
+        <a class="text-link" href="series.html">All series</a>
+      </div>
+      <div class="series-grid" id="series-grid"></div>
+    </section>
+
+    <section class="section">
+      <div class="section-head">
+        <h2>Selected work</h2>
+        <a class="text-link" href="map.html">See them on the map</a>
+      </div>
+      <div class="gallery" id="gallery" data-columns="4"></div>
+    </section>
+  </main>
+
+  <script src="data/photos.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    initHero('#hero', heroPhotos);
+    renderSeriesIndex('#series-grid');
+    renderGallery('#gallery', photosForPage('home', homePhotos));
+  </script>
+</body>
+</html>

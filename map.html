@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Map — Justin P</title>
+  <meta name="description" content="Landscape and city photography by Justin P.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Karla:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/MarkerCluster.css">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body data-page="map">
+  <header class="site-header">
+    <a href="index.html" class="site-title">Justin P</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">&#9776;</button>
+    <nav class="site-nav" id="site-nav">
+      <a href="index.html">Home</a>
+      <a href="series.html">Series</a>
+      <a href="landscapes.html">Landscapes</a>
+      <a href="cityscapes.html">Cityscapes</a>
+      <a href="map.html" aria-current="page">Map</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="map-wrap">
+    <div class="map-filters" id="map-filters" aria-label="Show a trip"></div>
+    <div id="map" aria-label="Map of where each photo was taken"></div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet.markercluster/1.5.3/leaflet.markercluster.js"></script>
+  <script src="data/photos.js"></script>
+  <script src="js/site.js"></script>
+  <script src="js/map.js"></script>
+</body>
+</html>
