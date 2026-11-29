@@ -299,7 +299,7 @@ function renderSeriesPage() {
 /* ---------------- Lightbox ---------------- */
 
 const Lightbox = (() => {
-  let el, img, caption, counter, prev, next, mapLink, seriesLink, shareBtn, toast;
+  let el, img, caption, prev, next, mapLink, seriesLink, shareBtn, toast;
   let photos = [];
   let index = 0;
   let lastFocus = null;
@@ -318,7 +318,6 @@ const Lightbox = (() => {
       <button class="lb-nav lb-next" type="button" aria-label="Next photo">&#8250;</button>
       <p class="lb-caption"></p>
       <div class="lb-actions">
-        <span class="lb-counter"></span>
         <a class="lb-series" href="#"></a>
         <a class="lb-map" href="#">View on map</a>
         <button class="lb-share" type="button">Share</button>
@@ -328,7 +327,6 @@ const Lightbox = (() => {
 
     img = el.querySelector('.lb-img');
     caption = el.querySelector('.lb-caption');
-    counter = el.querySelector('.lb-counter');
     prev = el.querySelector('.lb-prev');
     next = el.querySelector('.lb-next');
     mapLink = el.querySelector('.lb-map');
@@ -371,7 +369,6 @@ const Lightbox = (() => {
     img.alt = photo.caption || 'Photograph by Justin P';
     if (img.complete && img.naturalWidth) img.classList.add('loaded');
     caption.textContent = photo.caption || '';
-    counter.textContent = photos.length > 1 ? `${index + 1} / ${photos.length}` : '';
     prev.hidden = index === 0;
     next.hidden = index === photos.length - 1;
 
