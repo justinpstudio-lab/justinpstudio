@@ -467,8 +467,8 @@ const Lightbox = (() => {
     img.alt = captionOf(p) || 'Photograph by Justin P';
     if (img.complete && img.naturalWidth) img.classList.add('loaded');
     caption.textContent = captionOf(p);
-    prev.hidden = index === 0;
-    next.hidden = index === list.length - 1;
+    // Arrows loop: after the last photo comes the first again
+    prev.hidden = next.hidden = list.length < 2;
 
     const hasPlace = typeof p.lat === 'number' && typeof p.lng === 'number';
     mapLink.hidden = !hasPlace || document.body.dataset.page === 'map';
@@ -483,8 +483,8 @@ const Lightbox = (() => {
     }
 
     history.replaceState(null, '', `#photo=${p.id}`);
-    [index - 1, index + 1].forEach(i => {
-      if (!list[i]) return;
+    [index - 1, index + 1].map(i => (i + list.length) % list.length).forEach(i => {
+      if (i === index || !list[i]) return;
       const pre = new Image();
       pre.sizes = img.sizes;
       pre.srcset = srcsetOf(list[i]);
@@ -515,9 +515,8 @@ const Lightbox = (() => {
   }
 
   function go(step) {
-    const i = index + step;
-    if (i < 0 || i >= list.length) return;
-    index = i;
+    if (list.length < 2) return;
+    index = (index + step + list.length) % list.length;  // wraps around both ways
     show();
   }
 
