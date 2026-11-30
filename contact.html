@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Contact — Justin P</title>
-  <meta name="description" content="Landscape and city photography by Justin P.">
+  <meta name="description" content="Photography by Justin P.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Karla:wght@400;500;600&display=swap" rel="stylesheet">
@@ -16,21 +16,24 @@
     <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">&#9776;</button>
     <nav class="site-nav" id="site-nav">
       <a href="index.html">Home</a>
-      <a href="series.html">Series</a>
-      <a href="landscapes.html">Landscapes</a>
-      <a href="cityscapes.html">Cityscapes</a>
+      <a href="collections.html">Collections</a>
       <a href="map.html">Map</a>
       <a href="contact.html" aria-current="page">Contact</a>
     </nav>
   </header>
 
-  <main class="hero" style="background-image: url('images/2026-05-29-vestrahorn.jpg')">
+  <main class="hero" id="contact-hero">
     <div class="hero-text">
       <p>Currently based in New York City.</p>
       <p>For inquiries, contact: <a href="mailto:justinp.studio@gmail.com">justinp.studio@gmail.com</a></p>
     </div>
   </main>
 
+  <script src="data/photos.js"></script>
   <script src="js/site.js"></script>
+  <script>
+    const bg = (contactPhoto && findAnyPhoto(contactPhoto)) || homePhotoList().find(isLandscape) || photos[0];
+    if (bg) document.getElementById('contact-hero').style.backgroundImage = `url('${sizedSrc(bg, 2400)}')`;
+  </script>
 </body>
 </html>

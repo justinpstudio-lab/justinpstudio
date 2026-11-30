@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Arrange photos</title>
+  <style>
+    :root { --ink: #111; --muted: #777; --line: #e4e4e4; --accent: #1a5fd0; --warn: #b4541a; }
+    * { box-sizing: border-box; }
+    body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif; color: var(--ink); background: #fafafa; }
+    header {
+      position: sticky; top: 0; z-index: 10;
+      display: flex; align-items: center; gap: 16px; flex-wrap: wrap;
+      padding: 14px 28px; background: #fff; border-bottom: 1px solid var(--line);
+    }
+    h1 { font-size: 18px; margin: 0; }
+    .help { color: var(--muted); font-size: 14px; flex: 1 1 360px; }
+    #status { font-size: 14px; color: var(--muted); }
+    #status.dirty { color: var(--warn); }
+    #status.ok { color: #1d7a3a; }
+    #status.err { color: #c0261b; }
+    button {
+      font: inherit; font-weight: 600; padding: 9px 18px; border: 0; border-radius: 6px;
+      background: var(--accent); color: #fff; cursor: pointer;
+    }
+    button:disabled { background: #b9c6dd; cursor: default; }
+    .layout { display: grid; grid-template-columns: minmax(380px, 1fr) minmax(420px, 1.15fr); align-items: start; }
+    main { padding: 8px 24px 80px 28px; min-width: 0; }
+    .preview {
+      position: sticky; top: var(--head-h, 70px); height: calc(100vh - var(--head-h, 70px));
+      display: flex; flex-direction: column; border-left: 1px solid var(--line); background: #ececec;
+    }
+    .preview-bar { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding: 10px 14px; background: #fff; border-bottom: 1px solid var(--line); font-size: 14px; }
+    .preview-bar b { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; }
+    .preview-bar select { font: inherit; padding: 4px 6px; }
+    .seg { display: inline-flex; border: 1px solid #ccc; border-radius: 6px; overflow: hidden; }
+    .seg button { background: #fff; color: var(--ink); font-weight: 500; padding: 5px 12px; border-radius: 0; }
+    .seg button[aria-pressed="true"] { background: var(--ink); color: #fff; }
+    .preview-bar .hint { color: var(--muted); font-size: 12px; margin-left: auto; }
+    .stage { position: relative; flex: 1; overflow: hidden; }
+    .stage iframe { position: absolute; top: 0; left: 0; border: 0; background: #fff; transform-origin: 0 0; }
+    .stage.phone iframe { box-shadow: 0 4px 24px rgba(0,0,0,0.15); border-radius: 18px; }
+    section { margin-top: 28px; }
+    h2 { font-size: 13px; letter-spacing: 0.08em; text-transform: uppercase; margin: 0 0 4px; }
+    h2 span { color: var(--muted); font-weight: 400; }
+    .note { margin: 0 0 12px; color: var(--muted); font-size: 13px; }
+    .list {
+      display: flex; flex-wrap: wrap; gap: 10px; min-height: 120px; padding: 10px;
+      background: #fff; border: 1px dashed #ccc; border-radius: 8px;
+    }
+    .tile {
+      width: 112px; cursor: grab; user-select: none; position: relative;
+      background: #fff; border-radius: 4px;
+    }
+    .tile img { display: block; width: 112px; height: 112px; object-fit: cover; border-radius: 4px; background: #ddd; pointer-events: none; }
+    #hero-list .tile, #hero-list .tile img { width: 168px; }
+    .tile .num {
+      position: absolute; top: 6px; left: 6px; min-width: 24px; padding: 1px 6px;
+      font-size: 12px; font-weight: 700; text-align: center;
+      background: rgba(0,0,0,0.65); color: #fff; border-radius: 10px;
+    }
+    .tile .to-top {
+      position: absolute; top: 6px; right: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,0.92); color: var(--ink); border-radius: 10px; opacity: 0; transition: opacity 0.15s;
+    }
+    .tile .vis {
+      position: absolute; bottom: 30px; right: 6px; padding: 2px 8px; font-size: 11px; font-weight: 700;
+      background: rgba(255,255,255,0.92); color: var(--ink); border-radius: 10px; opacity: 0; transition: opacity 0.15s;
+    }
+    .tile:hover .to-top, .tile:hover .vis { opacity: 1; }
+    .tile[data-hidden="true"] img { opacity: 0.3; filter: grayscale(1); }
+    .tile[data-hidden="true"] .vis { opacity: 1; background: var(--ink); color: #fff; }
+    .tile .off-label {
+      display: none; position: absolute; top: 44px; left: 0; right: 0; text-align: center;
+      font-size: 12px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink);
+    }
+    .tile[data-hidden="true"] .off-label { display: block; }
+    #hero-list .tile .off-label { top: 64px; }
+    .list .tile:first-child .to-top { display: none; }
+    .tile .cap { font-size: 12px; color: var(--muted); margin-top: 4px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .sortable-ghost { opacity: 0.35; }
+    .sortable-chosen img { outline: 3px solid var(--accent); }
+    #msg { margin: 16px 28px 0; padding: 12px 16px; border-radius: 6px; display: none; font-size: 14px; }
+    #msg.show { display: block; }
+    #msg.ok { background: #e7f5ec; }
+    #msg.err { background: #fde8e6; }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Arrange photos</h1>
+    <p class="help">Drag photos to reorder them; the preview on the right updates as you go (nothing is saved yet). Horizontal photos can move between the Slideshow and the Home grid. Hover a photo for <b>Hide</b> (keeps it in your folder, off the site) or <b>Top</b>. When you're happy, click <b>Save</b> and pick <b>photos.js</b> inside the site's <b>data</b> folder.</p>
+    <span id="status">No changes</span>
+    <button id="save" type="button" disabled>Save</button>
+  </header>
+  <div id="msg" role="status"></div>
+  <div class="layout">
+    <main id="main"></main>
+    <aside class="preview" aria-label="Live preview">
+      <div class="preview-bar">
+        <b>Preview</b>
+        <select id="pv-page" aria-label="Page to preview"></select>
+        <span class="seg" role="group" aria-label="Screen size">
+          <button type="button" id="pv-desktop" aria-pressed="true">Desktop</button>
+          <button type="button" id="pv-phone" aria-pressed="false">Phone</button>
+        </span>
+        <span class="hint">Scroll inside the preview to look around</span>
+      </div>
+      <div class="stage" id="pv-stage"><iframe id="pv-frame" title="Site preview"></iframe></div>
+    </aside>
+  </div>
+
+  <script src="../data/photos.js"></script>
+  <script src="vendor/Sortable.min.js"></script>
+  <script>
+  /* Arrange tool: reorders the photo lines in data/photos.js and
+     rewrites heroPhotos. It only moves whole lines, so nothing else
+     in the file changes. */
+
+  const isLandscape = p => p.w >= p.h;
+  const byId = new Map(photos.map(p => [p.id, p]));
+  const caption = p => [p.place, p.country === 'United States' ? p.region : p.country].filter(Boolean).join(', ');
+  const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+
+  const homePhotos = photos.filter(p => !p.collection);
+  const heroStart = (heroPhotos.length ? heroPhotos.map(id => byId.get(id)).filter(Boolean) : homePhotos).filter(isLandscape);
+  const heroIds = new Set(heroStart.map(p => p.id));
+
+  const groups = [
+    { key: 'hero', title: 'Slideshow', note: 'Plays at the top of Home, left to right. Horizontal photos only. These don\'t repeat in the grid below.', list: heroStart },
+    { key: 'home', title: 'Home grid', note: 'Shown exactly in this order, left to right in rows. On a laptop, a row is about 4 vertical photos (fewer when a horizontal photo is in it).', list: homePhotos.filter(p => !heroIds.has(p.id)) },
+    ...collections.map(c => ({ key: 'c:' + c.id, title: c.title, note: 'Order inside this collection.', list: photos.filter(p => p.collection === c.id) }))
+  ];
+
+  const main = document.getElementById('main');
+  main.innerHTML = groups.map(g => `
+    <section>
+      <h2>${esc(g.title)} <span class="count"></span></h2>
+      <p class="note">${esc(g.note)}</p>
+      <div class="list" id="${g.key === 'hero' ? 'hero-list' : g.key === 'home' ? 'home-list' : ''}" data-group="${esc(g.key)}">
+        ${g.list.map(tile).join('')}
+      </div>
+    </section>`).join('');
+
+  function tile(p) {
+    return `<div class="tile" data-id="${esc(p.id)}" data-landscape="${isLandscape(p)}" data-hidden="${!!p.hidden}" title="${esc(p.id)}">
+      <span class="num"></span>
+      <span class="off-label">Hidden</span>
+      <button class="vis" type="button">${p.hidden ? 'Show' : 'Hide'}</button>
+      <button class="to-top" type="button" title="Move to the front">Top</button>
+      <img src="../images/1200/${esc(p.file)}" alt="" loading="lazy">
+      <div class="cap">${esc(caption(p)) || '&nbsp;'}</div>
+    </div>`;
+  }
+
+  function renumber() {
+    document.querySelectorAll('.list').forEach(list => {
+      const tiles = list.querySelectorAll('.tile');
+      let n = 0, off = 0;
+      tiles.forEach(t => {
+        const hidden = t.dataset.hidden === 'true';
+        if (hidden) off++;
+        t.querySelector('.num').textContent = hidden ? '–' : ++n;
+      });
+      list.closest('section').querySelector('.count').textContent = `(${n} shown${off ? ` · ${off} hidden` : ''})`;
+    });
+  }
+  renumber();
+
+  // "Top" button: move a photo to the front of its group
+  main.addEventListener('click', e => {
+    const vis = e.target.closest('.vis');
+    if (vis) {
+      const t = vis.closest('.tile');
+      const hide = t.dataset.hidden !== 'true';
+      t.dataset.hidden = hide;
+      vis.textContent = hide ? 'Show' : 'Hide';
+      renumber(); markDirty(); previewAfterDrag(t.parentElement.dataset.group);
+      return;
+    }
+    const btn = e.target.closest('.to-top');
+    if (!btn) return;
+    const t = btn.closest('.tile'), list = t.parentElement;
+    list.prepend(t);
+    renumber(); markDirty(); previewAfterDrag(list.dataset.group);
+  });
+
+  // Slideshow and Home share photos; collections only reorder within themselves
+  document.querySelectorAll('.list').forEach(el => {
+    const g = el.dataset.group;
+    const shared = g === 'hero' || g === 'home';
+    new Sortable(el, {
+      animation: 150,
+      group: shared ? {
+        name: 'home',
+        put: (to, from, dragged) => g !== 'hero' || dragged.dataset.landscape === 'true'
+      } : g,
+      filter: '.to-top, .vis', preventOnFilter: false,
+      onSort: () => { renumber(); markDirty(); },
+      onEnd: e => { if (e.from !== e.to || e.oldIndex !== e.newIndex) previewAfterDrag(e.to.dataset.group); }
+    });
+  });
+
+  /* ---------------- Live preview ----------------
+     The real page (../index.html or ../collections.html?c=…) in a
+     frame, told the unsaved order through its address. Desktop is
+     drawn at 1440px wide and shrunk to fit, so it looks like a laptop. */
+  const pvPage = document.getElementById('pv-page');
+  const pvFrame = document.getElementById('pv-frame');
+  const pvStage = document.getElementById('pv-stage');
+  const pvDesktop = document.getElementById('pv-desktop');
+  const pvPhone = document.getElementById('pv-phone');
+  const DEVICES = { desktop: { w: 1440, h: 900 }, phone: { w: 390, h: 844 } };
+  let device = 'desktop';
+  let scrollY = 0;
+
+  pvPage.innerHTML = '<option value="home">Home</option>' +
+    collections.filter(c => photos.some(p => p.collection === c.id))
+      .map(c => `<option value="c:${esc(c.id)}">${esc(c.title)}</option>`).join('');
+
+  function previewURL() {
+    const o = currentOrder();
+    const page = pvPage.value === 'home' ? '../index.html' : '../collections.html';
+    const q = new URLSearchParams();
+    if (pvPage.value !== 'home') q.set('c', pvPage.value.slice(2));
+    q.set('arrange', o.all.join(','));
+    q.set('hero', o.hero.join(','));
+    q.set('off', o.off.join(','));
+    if (scrollY) q.set('y', scrollY);
+    return page + '?' + q.toString();
+  }
+  function refreshPreview() { pvFrame.src = previewURL(); }
+
+  function fitFrame() {
+    const d = DEVICES[device];
+    const W = pvStage.clientWidth, H = pvStage.clientHeight;
+    pvStage.classList.toggle('phone', device === 'phone');
+    if (device === 'desktop') {
+      const k = W / d.w;
+      pvFrame.style.width = d.w + 'px';
+      pvFrame.style.height = (H / k) + 'px';
+      pvFrame.style.left = '0px'; pvFrame.style.top = '0px';
+      pvFrame.style.transform = `scale(${k})`;
+    } else {
+      const k = Math.min(1, (H - 24) / d.h, (W - 24) / d.w);
+      pvFrame.style.width = d.w + 'px';
+      pvFrame.style.height = d.h + 'px';
+      pvFrame.style.left = Math.round((W - d.w * k) / 2) + 'px';
+      pvFrame.style.top = '12px';
+      pvFrame.style.transform = `scale(${k})`;
+    }
+  }
+  function setDevice(name) {
+    device = name;
+    pvDesktop.setAttribute('aria-pressed', name === 'desktop');
+    pvPhone.setAttribute('aria-pressed', name === 'phone');
+    scrollY = 0;
+    fitFrame();
+    refreshPreview();
+  }
+  pvDesktop.addEventListener('click', () => setDevice('desktop'));
+  pvPhone.addEventListener('click', () => setDevice('phone'));
+  pvPage.addEventListener('change', () => { scrollY = 0; refreshPreview(); });
+  window.addEventListener('resize', fitFrame);
+  window.addEventListener('message', e => {
+    if (e.source === pvFrame.contentWindow && e.data && e.data.type === 'arrange-scroll') scrollY = e.data.y;
+  });
+
+  // After a drop: show the page that changed. Slideshow changes jump to the top.
+  function previewAfterDrag(group) {
+    const want = group.startsWith('c:') ? group : 'home';
+    if (pvPage.value !== want) { pvPage.value = want; scrollY = 0; }
+    if (group === 'hero') scrollY = 0;
+    refreshPreview();
+  }
+
+  const headH = () => document.documentElement.style.setProperty('--head-h', document.querySelector('header').offsetHeight + 'px');
+  headH(); window.addEventListener('resize', headH);
+  fitFrame();
+  refreshPreview();
+
+  /* ---------------- Saving ---------------- */
+  const statusEl = document.getElementById('status');
+  const saveBtn = document.getElementById('save');
+  const msg = document.getElementById('msg');
+  let dirty = false;
+  let fileHandle = null;
+
+  function setStatus(text, cls) { statusEl.textContent = text; statusEl.className = cls || ''; }
+  function showMsg(html, cls) { msg.innerHTML = html; msg.className = 'show ' + cls; }
+  function markDirty() { dirty = true; saveBtn.disabled = false; setStatus('Unsaved changes', 'dirty'); msg.className = ''; }
+  window.addEventListener('beforeunload', e => { if (dirty) { e.preventDefault(); e.returnValue = ''; } });
+
+  function currentOrder() {
+    const ids = sel => [...document.querySelectorAll(sel + ' .tile')].map(t => t.dataset.id);
+    const hero = ids('#hero-list');
+    const all = [];
+    document.querySelectorAll('.list').forEach(list => all.push(...[...list.querySelectorAll('.tile')].map(t => t.dataset.id)));
+    const off = [...document.querySelectorAll('.tile[data-hidden="true"]')].map(t => t.dataset.id);
+    return { hero, all, off };
+  }
+
+  // Rebuild photos.js text with the photo lines in the new order
+  function rebuild(text, order) {
+    const nl = text.includes('\r\n') ? '\r\n' : '\n';
+    const lines = text.split(/\r?\n/);
+    const photoLine = /^  \{ id: "([^"]+)", file: /;
+    const idx = [], lineOf = new Map();
+    lines.forEach((l, i) => { const m = l.match(photoLine); if (m) { idx.push(i); lineOf.set(m[1], l); } });
+
+    if (!text.includes('const photos = [') || !idx.length) {
+      throw new Error("That file doesn't look like the site's photo list. Pick the file named <b>photos.js</b> inside the <b>data</b> folder.");
+    }
+    for (let k = 1; k < idx.length; k++) {
+      if (idx[k] !== idx[k - 1] + 1) throw new Error('photos.js has something other than photos between the photo lines, so it can\'t be reordered safely. Nothing was changed.');
+    }
+    if (order.all.length !== lineOf.size || order.all.some(id => !lineOf.has(id))) {
+      throw new Error('photos.js has changed since this page was opened (photos were added or removed). Reload this page and arrange again. Nothing was changed.');
+    }
+    // every moved line needs its trailing comma
+    const withComma = l => l.replace(/\}(\s*)(\/\/.*)?$/, '},$1$2');
+    const off = new Set(order.off);
+    const setHidden = (l, id) => {
+      l = l.replace(/, hidden: (true|false)/, '');
+      if (!off.has(id)) return l;
+      const out = l.replace(/ \}(,?)(\s*\/\/.*)?$/, ', hidden: true }$1$2');
+      if (out === l) throw new Error(`Couldn't switch off ${id}: its line in photos.js looks unusual. Nothing was changed.`);
+      return out;
+    };
+    order.all.forEach((id, k) => { lines[idx[k]] = setHidden(withComma(lineOf.get(id)), id); });
+
+    const h = lines.findIndex(l => /^const heroPhotos = \[.*\];\s*$/.test(l));
+    if (h < 0) throw new Error("Couldn't find the heroPhotos line in photos.js. Nothing was changed.");
+    lines[h] = 'const heroPhotos = [' + order.hero.map(id => JSON.stringify(id)).join(', ') + '];';
+
+    const out = lines.join(nl);
+    // safety check: the new file must still work
+    const check = new Function(out + '\n;return { photos, heroPhotos };')();
+    if (check.photos.length !== photos.length || check.heroPhotos.length !== order.hero.length ||
+        check.photos.filter(p => p.hidden).length !== off.size) {
+      throw new Error('Something went wrong building the new file. Nothing was changed.');
+    }
+    return out;
+  }
+
+  async function save() {
+    const order = currentOrder();
+    saveBtn.disabled = true;
+    try {
+      if (window.showOpenFilePicker) {
+        if (!fileHandle) {
+          [fileHandle] = await window.showOpenFilePicker({
+            id: 'photos-js',
+            types: [{ description: 'photos.js', accept: { 'text/javascript': ['.js'] } }]
+          });
+        }
+        let perm = await fileHandle.queryPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') perm = await fileHandle.requestPermission({ mode: 'readwrite' });
+        if (perm !== 'granted') throw new Error('The browser wasn\'t allowed to save the file. Click Save again and choose "Save changes" / "Allow".');
+        const text = await (await fileHandle.getFile()).text();
+        const out = rebuild(text, order);
+        const w = await fileHandle.createWritable();
+        await w.write(out);
+        await w.close();
+        dirty = false;
+        setStatus('Saved', 'ok');
+        showMsg('Saved. Refresh the site (index.html) to see the new order. Next time you click Save in this tab, it saves straight to the same file.', 'ok');
+      } else {
+        // Browsers without direct file saving (e.g. Firefox): pick the file, get a download back
+        picker.click();
+        return;
+      }
+    } catch (e) {
+      saveBtn.disabled = false;
+      if (e.name === 'AbortError') return;  // closed the file picker
+      fileHandle = null;
+      setStatus('Not saved', 'err');
+      showMsg(e.message, 'err');
+    }
+  }
+  saveBtn.addEventListener('click', save);
+
+  const picker = Object.assign(document.createElement('input'), { type: 'file', accept: '.js' });
+  picker.addEventListener('change', async () => {
+    const file = picker.files[0];
+    picker.value = '';
+    if (!file) { saveBtn.disabled = false; return; }
+    try {
+      const out = rebuild(await file.text(), currentOrder());
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob([out], { type: 'text/javascript' }));
+      a.download = 'photos.js';
+      a.click();
+      dirty = false;
+      setStatus('Downloaded', 'ok');
+      showMsg('This browser can\'t save directly, so the new photos.js was downloaded. Move it into the site\'s <b>data</b> folder, replacing the old one. (Chrome or Edge can save directly.)', 'ok');
+    } catch (e) {
+      saveBtn.disabled = false;
+      setStatus('Not saved', 'err');
+      showMsg(e.message, 'err');
+    }
+  });
+  </script>
+</body>
+</html>

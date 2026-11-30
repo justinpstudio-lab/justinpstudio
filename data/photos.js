@@ -1,148 +1,99 @@
 /* =====================================================
-   PHOTO DATA
-   -----------------------------------------------------
-   Each entry: { src, caption, alt }
-   - `caption` is optional. Leave it as an empty string ''
-     and no caption will render — this is exactly how
-     Landscapes/Cityscapes work today (no location text
-     yet), while Home has captions filled in.
-   - To add a photo later: drop the file in /images, then
-     add one entry here with its path and (optionally) a
-     caption. No other code needs to change.
+   PHOTO DATA — the only file you edit to change content.
+   tools/add_photos.py adds new entries for you.
 
-   NOTE: the src URLs below currently point at Justin's
-   existing Squarespace CDN, used here only as realistic
-   placeholders so the template can be previewed with real
-   content. These links will break once Squarespace is
-   cancelled — swap them for local /images/... paths once
-   the original files are exported and added to this repo.
+   collections  one entry per collection (id, title, intro,
+                cover = a photo id or null for the first photo)
+   heroPhotos   photo ids for the Home slideshow, in order (horizontal
+                photos only). These don't repeat in the Home grid.
+                Easiest to set with tools/arrange.html
+   contactPhoto photo id for the Contact background
+   photos       one entry per photo:
+     id          short name, also the shareable link (#photo=id)
+     file        filename inside images/1200, 2400 and 3600
+     w, h        size of the largest version (filled in by the script)
+     tone        average color, shown while the photo loads
+     place       city or spot, e.g. "Stokksnes", "Brooklyn"
+     region      US state (US photos only), e.g. "New York"
+     country     e.g. "Iceland", "United States"
+     lat, lng    map position (null keeps it off the map)
+     collection  a collection id, or null for the Home page
+     hidden      true = switched off: kept here and in images/, but not
+                 shown anywhere on the site (set it with tools/arrange.html)
+   The caption is built automatically: "Stokksnes, Iceland",
+   "Brooklyn, New York".
    ===================================================== */
 
-/* -----------------------------------------------------
-   NEW SELECTIONS (self-hosted in /images)
-   One entry per photo. Fields:
-   - src      path to the web-sized file
-   - caption  shown under the photo ('' = no caption)
-   - pages    which pages it appears on: 'home',
-              'landscapes', 'cityscapes'
-   - lat/lng  where it was taken, for the map (approximate
-              is fine; these files carry no GPS)
-   - date     capture date from the camera
-   Entries marked "CHECK" are best guesses; confirm or fix.
-   ----------------------------------------------------- */
-const selectedPhotos = [
-  { id: "torres-del-paine-sunrise", src: "images/2025-03-22-torres-del-paine-sunrise.jpg", w: 1667, h: 2500, tone: "#62605b", caption: "Torres del Paine, Chile", series: "patagonia-2025", pages: ["home", "landscapes"], lat: -50.9420, lng: -72.9650, date: "2025-03-22" },
-  { id: "vestrahorn", src: "images/2026-05-29-vestrahorn.jpg", w: 2500, h: 1667, tone: "#909192", caption: "Stokksnes, Iceland", series: "iceland-2026", pages: ["home", "landscapes"], lat: 64.2480, lng: -14.9990, date: "2026-05-29" },
-  { id: "suzhou-garden", src: "images/2023-12-17-suzhou-garden.jpg", w: 2500, h: 1667, tone: "#6c6855", caption: "Suzhou, China", series: "china-2023", pages: ["home", "cityscapes"], lat: 31.3240, lng: 120.6280, date: "2023-12-17" },
-  { id: "selfoss", src: "images/2026-05-26-selfoss.jpg", w: 2500, h: 1667, tone: "#758588", caption: "Selfoss, Iceland", series: "iceland-2026", pages: ["home", "landscapes"], lat: 65.7995, lng: -16.3855, date: "2026-05-26" },
-  { id: "manhattan-bridge", src: "images/2024-08-10-manhattan-bridge.jpg", w: 1667, h: 2500, tone: "#7f8f95", caption: "Brooklyn, NY", series: null, pages: ["home", "cityscapes"], lat: 40.7033, lng: -73.9890, date: "2024-08-10" },
-  { id: "el-calafate-geese", src: "images/2025-03-20-el-calafate-geese.jpg", w: 1667, h: 2500, tone: "#a18e6d", caption: "El Calafate, Argentina", series: "patagonia-2025", pages: ["home", "landscapes"], lat: -50.3260, lng: -72.2600, date: "2025-03-20" },
-  { id: "barcelona-mnac", src: "images/2023-09-23-barcelona-mnac.jpg", w: 2500, h: 1667, tone: "#6d8183", caption: "Barcelona, Spain", series: null, pages: ["home", "cityscapes"], lat: 41.3685, lng: 2.1534, date: "2023-09-23" },
-  { id: "puffin", src: "images/2026-05-28-puffin.jpg", w: 1667, h: 2500, tone: "#5d653a", caption: "Borgarfjörður Eystri, Iceland", series: "iceland-2026", pages: ["home", "landscapes"], lat: 65.5350, lng: -13.7590, date: "2026-05-28" }, // CHECK location
-  { id: "shanghai-alley", src: "images/2023-12-25-shanghai-alley.jpg", w: 1667, h: 2500, tone: "#837c7a", caption: "Shanghai, China", series: "china-2023", pages: ["home", "cityscapes"], lat: 31.2304, lng: 121.4737, date: "2023-12-25" }, // CHECK: Shanghai or Suzhou?
-  { id: "lago-argentino", src: "images/2025-03-20-lago-argentino.jpg", w: 1667, h: 2500, tone: "#aba097", caption: "El Calafate, Argentina", series: "patagonia-2025", pages: ["home", "landscapes"], lat: -50.3260, lng: -72.2600, date: "2025-03-20" },
-  { id: "iceland-harbor", src: "images/2026-05-25-iceland-harbor.jpg", w: 1667, h: 2500, tone: "#7e8b8b", caption: "Stykkishólmur, Iceland", series: "iceland-2026", pages: ["home", "cityscapes"], lat: 65.0753, lng: -22.7298, date: "2026-05-25" }, // CHECK location
-  { id: "torres-del-paine-peaks", src: "images/2025-03-22-torres-del-paine-peaks.jpg", w: 1667, h: 2500, tone: "#667080", caption: "Torres del Paine, Chile", series: "patagonia-2025", pages: ["home", "landscapes"], lat: -50.9420, lng: -72.9650, date: "2025-03-22" },
-  { id: "lancaster-windmill", src: "images/2024-02-19-lancaster-windmill.jpg", w: 1667, h: 2500, tone: "#92a3a8", caption: "Lancaster, PA", series: null, pages: ["home", "landscapes"], lat: 40.0379, lng: -76.3055, date: "2024-02-19" }, // CHECK location
-  { id: "whale", src: "images/2026-05-29-whale.jpg", w: 1667, h: 2500, tone: "#9ca0aa", caption: "Iceland", series: "iceland-2026", pages: ["home", "landscapes"], lat: 64.2500, lng: -15.2000, date: "2026-05-29" }, // CHECK: exact spot unknown
-  // ADD-PHOTOS-MARKER (tools/add_photos.py inserts new entries above this line)
+const collections = [
+  { id: "studies-in-monochrome", title: "Studies in Monochrome", intro: "", cover: null }
+  // COLLECTIONS-MARKER (tools/add_photos.py adds new collections above this line)
 ];
 
-/* -----------------------------------------------------
-   SERIES — one per trip. `cover` is a photo id.
-   ----------------------------------------------------- */
-const seriesList = [
-  { id: "iceland-2026", title: "Iceland", when: "May 2026", cover: "vestrahorn",
-    intro: "Ring Road, east to Stokksnes." },
-  { id: "patagonia-2025", title: "Patagonia", when: "March 2025", cover: "torres-del-paine-sunrise",
-    intro: "Torres del Paine and El Calafate." },
-  { id: "china-2023", title: "China", when: "December 2023", cover: "suzhou-garden",
-    intro: "Suzhou and Shanghai." }
-];
+const heroPhotos = ["dsc-6716", "dsc01697", "dsc-5121", "dsc00773"];
 
-/* Photos that rotate in the full-screen hero on Home */
-const heroPhotos = ["vestrahorn", "torres-del-paine-sunrise", "selfoss", "suzhou-garden", "lago-argentino"];
+// Photo id for the Contact page background; empty = first landscape Home photo
+const contactPhoto = "dsc-5345";
 
-const homePhotos = [
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/8eefcb08-6b09-4416-b7cd-d44ea4d04abf/DSC_9086.jpg", caption: "Torres del Paine, Chile" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/b2929d68-abb8-4fe0-8e55-639105ee2255/DSC_1064.jpg", caption: "Rio de Janeiro, Brazil" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/3703fed4-6528-4803-bf0d-255444e7655c/DSC_0639.jpg", caption: "Warsaw, Poland" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/dca9d149-c868-4060-b821-69a8930b9250/DSC_8758.jpg", caption: "Los Glaciares, Argentina" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/8c2bf6dd-59d5-4976-93d6-99fb9c28743f/DSC_6296.jpg", caption: "Tossa de Mar, Spain" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/75c5fcea-5b08-4c45-b042-97a2a44abc40/DSC_7357.jpg", caption: "Suzhou, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/51a2225d-778b-4c53-a9ff-c8c855e3d7d2/DSC_6370.jpg", caption: "Tossa de Mar, Spain" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/5d148512-5256-4217-be5d-5a42aa903774/DSC_8475.jpg", caption: "Brooklyn, NY" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/f70e462d-7100-469b-b687-e2d11cc89295/DSC_6240.jpg", caption: "Pyrenees, Spain" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/40d2ef9c-d5e8-4299-8a3b-8d6d4d6399ca/DSC_8020.jpg", caption: "Lancaster, PA" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/40320fb3-f06b-4c3b-824a-fdd458a2151d/DSC_7319.jpg", caption: "Yuyao, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/1d3ae196-fbbe-4c48-a734-26317ef93e56/DSC_8487.jpg", caption: "Brooklyn, NY" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/166aa10b-1c5d-420e-ace9-fea8c6ed3971/DSC_5264.jpg", caption: "Athens, Greece" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/7b571820-b934-4dc7-87ed-05f757c96bf8/DSC_8437.jpg", caption: "Brooklyn, NY" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/913a88b6-172e-46ff-9cff-05aad873f707/DSC_9542.jpg", caption: "Torres del Paine, Chile" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/e2e0e55f-d324-4ea9-a5e2-ca3ecabf7ccf/DSC_7078.jpg", caption: "Suzhou, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/a749e11f-e2e8-49ab-8f60-fc4278ff4713/DSC_5002.jpg", caption: "Corfu, Greece" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/88080287-74cd-49b4-8f99-4ff955adf9d0/DSC_6062.jpg", caption: "Cornwall, NY" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/0dcc512f-57b4-4a31-9aac-be6ed9491dc1/DSC_9432.jpg", caption: "Torres del Paine, Chile" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/b4bccf0b-aa77-46dd-852e-4448246bb7a9/DSC_7549.jpg", caption: "Shanghai, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/b81d4a0b-216c-478b-bcba-5ee8f196a2c4/DSC_6104.jpg", caption: "Espot, Spain" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/7c98c3e9-6a39-4e76-92fa-04c910812cd5/DSC_7311.jpg", caption: "Shanghai, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/2c6c2f1a-9d86-4cef-97f9-1791629971ce/DSC_5431.jpg", caption: "Sounion, Greece" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/472b8d45-2938-4c42-ae9a-a2d37c25bf1b/DSC_1119.jpg", caption: "Salvador, Brazil" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/b08d5c04-6d0b-4fc1-9046-b66292caa939/DSC_6903.jpg", caption: "Shanghai, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/69a473d1-706d-4604-8f1a-3a2c8ce2efda/DSC_4782.jpg", caption: "Corfu, Greece" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/88b1353f-ea58-4d3e-86f7-de7cafb192ae/DSC_3934.jpg", caption: "Prague, Czech Republic" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/79352d05-2987-4b86-b69f-d291343a4d25/DSC_4623.jpg", caption: "Ljubljana, Slovenia" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/2bb994de-5a91-4928-b993-8974e2b7e9a6/DSC_7627.jpg", caption: "Shanghai, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/a7f127ff-1f6e-4448-af94-2a453c9c3387/DSC_8177.jpg", caption: "Seattle, Washington" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/98445969-5775-4c71-b820-ea33fec37cb8/DSC_7698.jpg", caption: "Shanghai, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/8b450ea4-c50a-4e89-acb9-ee253eac8d1e/DSC_7169.jpg", caption: "Suzhou, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/de98f335-89a8-465c-ade6-53cc0503e870/DSC_4445.jpg", caption: "Lake Bled, Slovenia" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/09e8f566-de55-4b40-a825-5bd3b9f34db1/DSC_8869.jpg", caption: "El Calafate, Argentina" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/26e19f6e-28b5-4586-9a3f-b59fa4d83cd5/DSC_6375.jpg", caption: "Tossa de Mar, Spain" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/f7c6b85c-e03a-4893-82ee-a056c28e5c9e/DSC_6284.jpg", caption: "Pyrenees, Spain" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/a83fcd2f-1610-43cc-9192-43f1240d3ea8/DSC_6096.jpg", caption: "Pyrenees, Spain" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/ac0cf754-e5e4-4a7b-bade-511bf5418e50/DSC_6841.jpg", caption: "Shanghai, China" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/f883f480-3eb2-4dd2-8322-f8cab78ed92d/DSC_5574.jpg", caption: "Sounion, Greece" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/8faa9804-cfd4-49ea-8481-95ee817a5658/DSC_5121.jpg", caption: "Corfu, Greece" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/9afa8f77-8f81-47b2-b776-c61fc53b2b27/DSC_7969.jpg", caption: "Lancaster, PA" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/3ead0a31-a793-4b45-82a3-c7378c54419f/DSC_5912.jpg", caption: "Islamabad, Pakistan" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/016d6a97-a64a-4edc-9a3b-d282ddfb4d25/DSC_5686.jpg", caption: "Brooklyn, NY" }
-];
-
-const landscapePhotos = [
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/2372e597-0908-4af0-8649-64d531636231/DSC_9422.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/82074db6-0ba6-48e8-a801-46a353931521/DSC_9558.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/8aef2519-520a-4207-b1f2-8b41f26ad0be/DSC_6691.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/a36adec6-bda9-4d3b-bf0f-975ec729df69/DSC_6278.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/76d8a6fc-20b9-4dbf-ad81-8b36accf6ba1/DSC_9149.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/5ef922cb-dd3c-471c-8a46-9725bc676cb3/DSC_9695.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/74d3d412-4d2c-40fa-9585-705e6c148ee9/DSC_8819.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/3db8801e-7ae6-47ad-825f-be9047a984ef/DSC_9261.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/f4fe56b9-dc33-4441-a646-6199a752795f/DSC_6206.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/229f5377-14a4-4694-aee4-2548a990300e/DSC_6153.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/ed4e0382-c2fa-43f6-a720-15e086760d73/DSC_5544.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/ca6df9e9-ccf3-4d4e-9990-07d0144467a7/DSC_1791.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/e8fa8eef-2374-476c-bd17-038d054e3cd1/DSC_9572.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/fffb11c3-3b6b-4371-b93f-b2ec7e2f8c73/DSC_1218.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/1b21c3d5-afdf-4eb2-9751-55e908b0e786/DSC_1684.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/33e15965-9ef2-4b93-a4d3-2415225d3713/DSC_3265.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/90e2c9ef-d1b8-4b62-ba84-749f4a7cf1a8/DSC_5345.jpg", caption: "" }
-];
-
-const cityscapePhotos = [
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/ef7d614c-3513-4b9f-a5f9-2c761f9d2d52/DSC_6550.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/e69e00a7-4716-4dd1-b420-51d89dd156ab/DSC_9785.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/9b2912f3-1627-46ac-95af-2dc821b2aceb/DSC_7568.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/fa5acc12-32ba-4734-9bc5-9fcf4f0f00fc/DSC_6607.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/5e763a74-8a80-4706-bc78-58e712ef2536/DSC_4171.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/85080dee-d2ac-4828-9975-ec3f54e94989/DSC_4883.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/514ee46b-2db8-4d28-803b-cbf863bf6cbe/DSC_6835.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/64a9eb50-ba90-4d91-bd6a-cfd98994000b/DSC_9914.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/eff74e59-21a1-439a-9f8b-f8800bc9bf16/DSC_6446.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/81ed6841-8cf8-4bfe-b449-c63a6f2bd467/DSC_3638.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/cd18d7e5-7228-45eb-afc3-24c78d28795a/DSC_4636.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/b684aa7d-079e-4843-b14f-ef46e25c7c72/DSC_9902.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/2a6048c2-0e86-441c-b51c-6d0533a2b91d/DSC_6716.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/e887cb8b-ba83-4fbb-8691-92bec8e5267d/DSC_6598.jpg", caption: "" },
-  { src: "https://images.squarespace-cdn.com/content/v1/659031f34313f00569f486f6/56a81dc4-ac38-4c93-8cda-51755cf16289/DSC_6496.jpg", caption: "" }
+const photos = [
+  { id: "dsc-6716", file: "2023-11-19-dsc-6716.jpg", w: 3600, h: 2400, tone: "#807771", place: "Brooklyn", region: "New York", country: "United States", lat: 40.718, lng: -73.964, date: "2023-11-19", collection: null },
+  { id: "dsc01697", file: "2026-05-29-dsc01697.jpg", w: 3600, h: 2400, tone: "#909192", place: "Stokksnes", region: "", country: "Iceland", lat: 64.2486, lng: -14.9745, date: "2026-05-29", collection: null },
+  { id: "dsc-5121", file: "2022-04-05-dsc-5121.jpg", w: 3600, h: 2400, tone: "#79787b", place: "Corfu", region: "", country: "Greece", lat: 39.6243, lng: 19.9217, date: "2022-04-05", collection: null },
+  { id: "dsc00773", file: "2026-05-26-dsc00773.jpg", w: 3600, h: 2400, tone: "#758588", place: "Selfoss", region: "", country: "Iceland", lat: 65.793, lng: -16.3855, date: "2026-05-26", collection: null },
+  { id: "dsc-1064", file: "2025-12-30-dsc-1064.jpg", w: 2400, h: 3600, tone: "#72797a", place: "Rio de Janeiro", region: "", country: "Brazil", lat: -22.9519, lng: -43.2105, date: "2025-12-30", collection: null },
+  { id: "dsc-5431", file: "2022-04-08-dsc-5431.jpg", w: 2400, h: 3600, tone: "#708e92", place: "Cape Sounion", region: "", country: "Greece", lat: 37.6502, lng: 24.0246, date: "2022-04-08", collection: null },
+  { id: "dsc00642", file: "2026-05-25-dsc00642.jpg", w: 2400, h: 3600, tone: "#605c5b", place: "Snæfellsnes", region: "", country: "Iceland", lat: 64.97, lng: -23.08, date: "2026-05-25", collection: null },
+  { id: "dsc-6296", file: "2023-09-18-dsc-6296.jpg", w: 2400, h: 3600, tone: "#8c9092", place: "Tossa de Mar", region: "", country: "Spain", lat: 41.7196, lng: 2.9318, date: "2023-09-18", collection: null },
+  { id: "dsc00541", file: "2026-05-24-dsc00541.jpg", w: 2400, h: 3600, tone: "#597879", place: "Arnarstapi", region: "", country: "Iceland", lat: 64.768, lng: -23.623, date: "2026-05-24", collection: null },
+  { id: "dsc-9086", file: "2025-03-22-dsc-9086.jpg", w: 2400, h: 3600, tone: "#827a72", place: "Torres del Paine", region: "", country: "Chile", lat: -50.942, lng: -72.967, date: "2025-03-22", collection: null },
+  { id: "dsc-8475", file: "2024-08-10-dsc-8475.jpg", w: 2400, h: 3600, tone: "#7d8e93", place: "Brooklyn", region: "New York", country: "United States", lat: 40.7033, lng: -73.9881, date: "2024-08-10", collection: null },
+  { id: "dsc-7357", file: "2023-12-21-dsc-7357.jpg", w: 2400, h: 3600, tone: "#4b483f", place: "Shaoxing", region: "", country: "China", lat: 30.0007, lng: 120.5823, date: "2023-12-21", collection: null },
+  { id: "dsc01414", file: "2026-05-28-dsc01414.jpg", w: 2400, h: 3600, tone: "#5d653a", place: "Borgarfjörður Eystri", region: "", country: "Iceland", lat: 65.537, lng: -13.752, date: "2026-05-28", collection: null },
+  { id: "dsc01689", file: "2026-05-29-dsc01689.jpg", w: 2400, h: 3600, tone: "#6f7075", place: "Stokksnes", region: "", country: "Iceland", lat: 64.2486, lng: -14.9745, date: "2026-05-29", collection: null },
+  { id: "dsc-9572", file: "2025-03-24-dsc-9572.jpg", w: 3600, h: 2400, tone: "#998283", place: "Torres del Paine", region: "", country: "Chile", lat: -50.942, lng: -72.967, date: "2025-03-24", collection: null },
+  { id: "dsc-7319", file: "2023-12-20-dsc-7319.jpg", w: 2400, h: 3600, tone: "#9a7359", place: "Yuyao", region: "", country: "China", lat: 30.0372, lng: 121.1546, date: "2023-12-20", collection: null },
+  { id: "dsc00681", file: "2026-05-25-dsc00681.jpg", w: 2400, h: 3600, tone: "#7f8c8c", place: "Stykkishólmur", region: "", country: "Iceland", lat: 65.0753, lng: -22.73, date: "2026-05-25", collection: null },
+  { id: "dsc-0639", file: "2025-04-19-dsc-0639.jpg", w: 2400, h: 3600, tone: "#7c7e76", place: "Warsaw", region: "", country: "Poland", lat: 52.2424, lng: 21.0249, date: "2025-04-19", collection: null },
+  { id: "dsc03145", file: "2026-11-01-dsc03145.jpg", w: 2400, h: 3600, tone: "#3f4b42", place: "Mexico City", region: "", country: "Mexico", lat: 19.4326, lng: -99.1332, date: "2026-11-01", collection: null },
+  { id: "dsc00059", file: "2026-05-17-dsc00059.jpg", w: 2400, h: 3600, tone: "#98a3a2", place: "Rockaway Beach", region: "New York", country: "United States", lat: 40.5834, lng: -73.816, date: "2026-05-17", collection: null },
+  { id: "dsc-9785", file: "2025-03-27-dsc-9785.jpg", w: 2410, h: 3600, tone: "#717071", place: "Buenos Aires", region: "", country: "Argentina", lat: -34.5875, lng: -58.3934, date: "2025-03-27", collection: null },
+  { id: "dsc00636", file: "2026-05-25-dsc00636.jpg", w: 2400, h: 3600, tone: "#7b7771", place: "Snæfellsnes", region: "", country: "Iceland", lat: 64.87, lng: -23.4, date: "2026-05-25", collection: null },
+  { id: "dsc-9558", file: "2025-03-23-dsc-9558.jpg", w: 2400, h: 3600, tone: "#828685", place: "Torres del Paine", region: "", country: "Chile", lat: -50.942, lng: -72.967, date: "2025-03-23", collection: null },
+  { id: "dsc02037", file: "2026-09-12-dsc02037.jpg", w: 2400, h: 3600, tone: "#83725c", place: "Brooklyn", region: "New York", country: "United States", lat: 40.7244, lng: -73.944, date: "2026-09-12", collection: null },
+  { id: "dsc01542", file: "2026-05-29-dsc01542.jpg", w: 2400, h: 3600, tone: "#9ca0a9", place: "Borgarfjörður Eystri", region: "", country: "Iceland", lat: 65.537, lng: -13.752, date: "2026-05-29", collection: null },
+  { id: "dsc-9695", file: "2025-03-25-dsc-9695.jpg", w: 2400, h: 3600, tone: "#71878d", place: "El Chaltén", region: "", country: "Argentina", lat: -49.3315, lng: -72.8863, date: "2025-03-25", collection: null },
+  { id: "dsc00689", file: "2026-05-25-dsc00689.jpg", w: 2400, h: 3600, tone: "#978b7f", place: "Snæfellsnes", region: "", country: "Iceland", lat: 64.97, lng: -23.08, date: "2026-05-25", collection: null },
+  { id: "dsc01144", file: "2026-05-27-dsc01144.jpg", w: 2400, h: 3600, tone: "#3c3a39", place: "Mývatn", region: "", country: "Iceland", lat: 65.6039, lng: -16.9961, date: "2026-05-27", collection: null },
+  { id: "dsc00586", file: "2026-05-25-dsc00586.jpg", w: 2400, h: 3600, tone: "#848272", place: "Búðir", region: "", country: "Iceland", lat: 64.8216, lng: -23.3843, date: "2026-05-25", collection: null },
+  { id: "dsc-6096", file: "2023-09-15-dsc-6096.jpg", w: 2400, h: 3600, tone: "#6b5d54", place: "Pyrenees", region: "", country: "Spain", lat: 42.4, lng: 1.3, date: "2023-09-15", collection: null },
+  { id: "dsc-5264", file: "2022-04-07-dsc-5264.jpg", w: 2569, h: 3600, tone: "#868178", place: "Athens", region: "", country: "Greece", lat: 37.9715, lng: 23.7257, date: "2022-04-07", collection: null },
+  { id: "dsc00310", file: "2026-05-24-dsc00310.jpg", w: 2400, h: 3600, tone: "#72786f", place: "Grundarfjörður", region: "", country: "Iceland", lat: 64.9246, lng: -23.2594, date: "2026-05-24", collection: null },
+  { id: "dsc-1119", file: "2026-01-02-dsc-1119.jpg", w: 2400, h: 3600, tone: "#a8b5b7", place: "Salvador", region: "", country: "Brazil", lat: -12.974, lng: -38.516, date: "2026-01-02", collection: null },
+  { id: "dsc-0209", file: "2025-04-18-dsc-0209.jpg", w: 2400, h: 3600, tone: "#7d786a", place: "Warsaw", region: "", country: "Poland", lat: 52.215, lng: 21.035, date: "2025-04-18", collection: null },
+  { id: "dsc-7311", file: "2023-12-19-dsc-7311.jpg", w: 2400, h: 3600, tone: "#181616", place: "Shanghai", region: "", country: "China", lat: 31.2304, lng: 121.4737, date: "2023-12-19", collection: null },
+  { id: "dsc-9432", file: "2025-03-23-dsc-9432.jpg", w: 2400, h: 3600, tone: "#a4a09e", place: "Torres del Paine", region: "", country: "Chile", lat: -50.942, lng: -72.967, date: "2025-03-23", collection: null },
+  { id: "dsc-6240", file: "2023-09-16-dsc-6240.jpg", w: 2400, h: 3600, tone: "#959391", place: "Aigüestortes", region: "", country: "Spain", lat: 42.581, lng: 0.998, date: "2023-09-16", collection: null },
+  { id: "dsc01951", file: "2026-06-07-dsc01951.jpg", w: 2400, h: 3600, tone: "#495247", place: "New Orleans", region: "Louisiana", country: "United States", lat: 29.9574, lng: -90.0629, date: "2026-06-07", collection: null },
+  { id: "dsc-9261", file: "2025-03-22-dsc-9261.jpg", w: 2400, h: 3600, tone: "#66707f", place: "Torres del Paine", region: "", country: "Chile", lat: -50.942, lng: -72.967, date: "2025-03-22", collection: null },
+  { id: "dsc-5489", file: "2022-04-08-dsc-5489.jpg", w: 2400, h: 3600, tone: "#89938c", place: "Cape Sounion", region: "", country: "Greece", lat: 37.6502, lng: 24.0246, date: "2022-04-08", collection: null },
+  { id: "dsc-9149", file: "2025-03-22-dsc-9149.jpg", w: 2400, h: 3600, tone: "#62605b", place: "Torres del Paine", region: "", country: "Chile", lat: -50.942, lng: -72.967, date: "2025-03-22", collection: null },
+  { id: "dsc-8869", file: "2025-03-20-dsc-8869.jpg", w: 2400, h: 3600, tone: "#a18e6d", place: "El Calafate", region: "", country: "Argentina", lat: -50.3379, lng: -72.2648, date: "2025-03-20", collection: null },
+  { id: "dsc-8819", file: "2025-03-20-dsc-8819.jpg", w: 2400, h: 3600, tone: "#627383", place: "Perito Moreno Glacier", region: "", country: "Argentina", lat: -50.496, lng: -73.1376, date: "2025-03-20", collection: null },
+  { id: "dsc-7698", file: "2023-12-25-dsc-7698.jpg", w: 2400, h: 3600, tone: "#837c7a", place: "Shanghai", region: "", country: "China", lat: 31.21, lng: 121.469, date: "2023-12-25", collection: null },
+  { id: "dsc-7568", file: "2023-12-24-dsc-7568.jpg", w: 2400, h: 3600, tone: "#201f24", place: "Shanghai", region: "", country: "China", lat: 31.24, lng: 121.49, date: "2023-12-24", collection: null },
+  { id: "dsc-7169", file: "2023-12-18-dsc-7169.jpg", w: 2400, h: 3600, tone: "#87827d", place: "Suzhou", region: "", country: "China", lat: 31.3146, lng: 120.629, date: "2023-12-18", collection: null },
+  { id: "dsc-6903", file: "2023-12-17-dsc-6903.jpg", w: 2400, h: 3600, tone: "#261f1d", place: "Shanghai", region: "", country: "China", lat: 31.215, lng: 121.45, date: "2023-12-17", collection: null },
+  { id: "dsc-6153", file: "2023-09-16-dsc-6153.jpg", w: 2400, h: 3600, tone: "#8b8885", place: "Aigüestortes", region: "", country: "Spain", lat: 42.581, lng: 0.998, date: "2023-09-16", collection: null },
+  { id: "dsc00712", file: "2026-05-26-dsc00712.jpg", w: 2400, h: 3600, tone: "#898e90", place: "Goðafoss", region: "", country: "Iceland", lat: 65.6828, lng: -17.5502, date: "2026-05-26", collection: null },
+  { id: "dsc-6062", file: "2023-06-04-dsc-6062.jpg", w: 2400, h: 3600, tone: "#a3a19a", place: "Cornwall", region: "New York", country: "United States", lat: 41.4448, lng: -74.0154, date: "2023-06-04", collection: null },
+  { id: "dsc-4623", file: "2022-04-01-dsc-4623.jpg", w: 2400, h: 3600, tone: "#807871", place: "Ljubljana", region: "", country: "Slovenia", lat: 46.0511, lng: 14.5051, date: "2022-04-01", collection: null },
+  { id: "dsc-4171", file: "2022-03-28-dsc-4171.jpg", w: 2400, h: 3600, tone: "#444c4d", place: "Prague", region: "", country: "Czech Republic", lat: 50.088, lng: 14.404, date: "2022-03-28", collection: null, hidden: true },
+  { id: "dsc-3638", file: "2021-10-09-dsc-3638.jpg", w: 2400, h: 3600, tone: "#8aa1ad", place: "Chicago", region: "Illinois", country: "United States", lat: 41.888, lng: -87.612, date: "2021-10-09", collection: null, hidden: true },
+  { id: "dsc02998", file: "2026-10-30-dsc02998.jpg", w: 2400, h: 3600, tone: "#361813", place: "Mexico City", region: "", country: "Mexico", lat: 19.4326, lng: -99.1332, date: "2026-10-30", collection: null, hidden: true },
+  { id: "dsc02344", file: "2026-10-17-dsc02344.jpg", w: 2400, h: 3600, tone: "#5c5c5c", place: "Mexico City", region: "", country: "Mexico", lat: 19.4326, lng: -99.1332, date: "2026-10-17", collection: "studies-in-monochrome" },
+  { id: "dsc02079", file: "2026-10-07-dsc02079.jpg", w: 2400, h: 3600, tone: "#343434", place: "Mexico City", region: "", country: "Mexico", lat: 19.4475, lng: -99.1527, date: "2026-10-07", collection: "studies-in-monochrome" },
+  { id: "dsc-8436", file: "2024-08-10-dsc-8436.jpg", w: 2400, h: 3600, tone: "#505050", place: "Brooklyn", region: "New York", country: "United States", lat: 40.7033, lng: -73.9881, date: "2024-08-10", collection: "studies-in-monochrome" },
+  { id: "dsc-6370", file: "2023-09-18-dsc-6370.jpg", w: 2400, h: 3600, tone: "#383838", place: "Tossa de Mar", region: "", country: "Spain", lat: 41.7196, lng: 2.9318, date: "2023-09-18", collection: "studies-in-monochrome" },
+  { id: "dsc-6104", file: "2023-09-15-dsc-6104.jpg", w: 2400, h: 3600, tone: "#161616", place: "Pyrenees", region: "", country: "Spain", lat: 42.4, lng: 1.3, date: "2023-09-15", collection: "studies-in-monochrome" },
+  { id: "dsc-5345", file: "2022-04-08-dsc-5345.jpg", w: 3600, h: 2500, tone: "#6b6b6b", place: "Cape Sounion", region: "", country: "Greece", lat: 37.6502, lng: 24.0246, date: "2022-04-08", collection: "studies-in-monochrome" },
+  // ADD-PHOTOS-MARKER (tools/add_photos.py inserts new photos above this line)
 ];
