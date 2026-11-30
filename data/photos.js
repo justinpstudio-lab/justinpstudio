@@ -54,7 +54,7 @@ const photos = [
   { id: "dsc00681", file: "2026-05-25-dsc00681.jpg", w: 2400, h: 3600, tone: "#7f8c8c", place: "Stykkishólmur", region: "", country: "Iceland", lat: 65.0753, lng: -22.73, date: "2026-05-25", collection: null },
   { id: "dsc-0639", file: "2025-04-19-dsc-0639.jpg", w: 2400, h: 3600, tone: "#7c7e76", place: "Warsaw", region: "", country: "Poland", lat: 52.2424, lng: 21.0249, date: "2025-04-19", collection: null },
   { id: "dsc03145", file: "2026-11-01-dsc03145.jpg", w: 2400, h: 3600, tone: "#3f4b42", place: "Mexico City", region: "", country: "Mexico", lat: 19.4326, lng: -99.1332, date: "2026-11-01", collection: null },
-  { id: "dsc00059", file: "2026-05-17-dsc00059.jpg", w: 2400, h: 3600, tone: "#98a3a2", place: "Rockaway Beach", region: "New York", country: "United States", lat: 40.5834, lng: -73.816, date: "2026-05-17", collection: null },
+  { id: "dsc00059", file: "2026-05-17-dsc00059.jpg", w: 2400, h: 3600, tone: "#98a3a2", place: "Queens", region: "New York", country: "United States", lat: 40.5834, lng: -73.816, date: "2026-05-17", collection: null },
   { id: "dsc-9785", file: "2025-03-27-dsc-9785.jpg", w: 2410, h: 3600, tone: "#717071", place: "Buenos Aires", region: "", country: "Argentina", lat: -34.5875, lng: -58.3934, date: "2025-03-27", collection: null },
   { id: "dsc00636", file: "2026-05-25-dsc00636.jpg", w: 2400, h: 3600, tone: "#7b7771", place: "Snæfellsnes", region: "", country: "Iceland", lat: 64.87, lng: -23.4, date: "2026-05-25", collection: null },
   { id: "dsc-9558", file: "2025-03-23-dsc-9558.jpg", w: 2400, h: 3600, tone: "#828685", place: "Torres del Paine", region: "", country: "Chile", lat: -50.942, lng: -72.967, date: "2025-03-23", collection: null },
