@@ -294,7 +294,8 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 .hero-text p + p { margin-top: 0.6em; }
 
 /* Contact: text sits in the upper third, clear of the horizon */
-#contact-hero { align-items: flex-start; padding-top: calc(var(--header-h) + 16vh); }
+#contact-hero,
+#notfound-hero { align-items: flex-start; padding-top: calc(var(--header-h) + 16vh); }
 .hero-text a { border-bottom: 1px solid rgba(255, 255, 255, 0.6); }
 .hero-text a:hover { border-bottom-color: #fff; }
 

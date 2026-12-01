@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <!-- GitHub Pages shows this page at whatever broken address was typed
+       (e.g. /justinpstudio/old/page), so relative links would point to the
+       wrong folder. This sets the site's root folder first: /justinpstudio/
+       on github.io, or / once justinpstudio.com points here. -->
+  <script>
+    (function () {
+      var first = location.pathname.split('/')[1];
+      var root = location.hostname.endsWith('github.io') && first ? '/' + first + '/' : '/';
+      document.write('<base href="' + root + '">');
+    })();
+  </script>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="robots" content="noindex">
+  <title>Page not found — Justin P</title>
+  <link rel="icon" href="favicon.ico" sizes="any">
+  <link rel="icon" type="image/png" sizes="32x32" href="images/icons/favicon-32.png">
+  <link rel="apple-touch-icon" href="images/icons/apple-touch-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@900&family=Karla:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="header-overlay" data-page="notfound">
+  <header class="site-header">
+    <a href="index.html" class="site-title">Justin P</a>
+    <button class="nav-toggle" id="nav-toggle" type="button" aria-label="Menu" aria-expanded="false" aria-controls="site-nav">&#9776;</button>
+    <nav class="site-nav" id="site-nav">
+      <a href="index.html">Home</a>
+      <a href="collections.html">Collections</a>
+      <a href="map.html">Map</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+  </header>
+
+  <main class="hero" id="notfound-hero">
+    <div class="hero-text">
+      <p>This page doesn't exist, or it has moved.</p>
+      <p><a href="index.html">Back to the photographs</a></p>
+    </div>
+  </main>
+
+  <script src="data/photos.js"></script>
+  <script src="js/site.js"></script>
+  <script>
+    // A random horizontal photo from the site, dimmed behind the message
+    const pool = homePhotoList().filter(isLandscape);
+    const bg = pool[Math.floor(Math.random() * pool.length)] || photos[0];
+    if (bg) document.getElementById('notfound-hero').style.backgroundImage = `url('${sizedSrc(bg, 2400)}')`;
+  </script>
+</body>
+</html>

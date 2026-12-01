@@ -32,6 +32,12 @@ The script saves each photo at 1200, 2400 and 3600px (quality 92, full color det
 - **Hero**: `heroPhotos` lists photo ids for the Home slideshow, in order. Leave it empty to use every Home photo that isn't portrait. Portrait photos are never used there. Slideshow photos are left out of the Home grid.
 - **Order**: photos show in the order they're listed. `tools/add_photos.py` adds new photos at the top and never reorders existing ones.
 
+## Icons, 404
+
+- No link-preview (og:) tags: Justin removed them Nov 30. Shared links show as plain links.
+- Tab icon: `favicon.ico`, `images/icons/favicon-32.png`, `images/icons/apple-touch-icon.png` ("JP" in Archivo Black, white on black).
+- `404.html` is GitHub Pages' "page not found" page. It sets its own root folder (`/justinpstudio/` on github.io, `/` on a custom domain) so its links work from any broken address, and shows a random horizontal Home photo, dimmed.
+
 ## Reordering (tools/arrange.html)
 
 Double-click `tools/arrange.html` (Chrome or Edge). Drag thumbnails to reorder the Slideshow, the Home grid and each collection; horizontal photos can move between Slideshow and Home. A live preview on the right shows the real Home or collection page (desktop or phone size) with the unsaved order; it opens the page with `?arrange=…&hero=…`, which `js/site.js` reads only for this preview. Each photo has a "Top" button to jump it to the front. **Hide/Show** switches a photo off without deleting it: it gets `hidden: true` in `data/photos.js` and is left out of Home, the slideshow, collections, the map and share links (the Contact background still works if its photo is hidden). The image files stay in `images/` and are still published, so hidden ≠ private. Click **Save** and pick `data/photos.js`: it rewrites only the order of the photo lines and the `heroPhotos` line, after checking the file matches. Firefox/Safari can't save files directly, so there it downloads a new `photos.js` to move into `data/`. Drag library: SortableJS 1.15.7 (MIT), bundled in `tools/vendor/` so it works offline.

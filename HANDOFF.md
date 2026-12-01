@@ -28,6 +28,8 @@ Read this first. It holds every decision made so far and what to do next. `READM
 - **The new batch replaces everything.** None of the old Squarespace photos or the earlier 14 are kept.
 - **Captions are location only:** "Place, Country". US photos use the full state name: "Brooklyn, New York", not "NY".
 - **Home slideshow:** Justin's pick, in order: Brooklyn/Midtown, Stokksnes, Corfu, Selfoss (`heroPhotos`). Slideshow photos don't repeat in the Home grid. Home has no Collections section (the menu dropdown covers it).
+- **Tab icon and 404 page added (Nov 30).** Link-preview (og:) tags were added and then removed at Justin's request; don't re-add them. `images/share.jpg` is unused (Justin can delete it). The map tiles were already grayscale (style.css).
+- **Content Credentials:** every image the chat writes to Justin's disk via the device bridge gets an Anthropic C2PA tag (APP11, ~5.7KB; pixels untouched). He was told; running `tools/add_photos.py` locally avoids it.
 - **Grids are justified rows** (Nov 30, replaced the 4-column masonry, whose ragged bottom Justin disliked): exact list order, same height per row, no cropping, flush bottom.
 - **Photos can be switched off** (`hidden: true`, set with Hide/Show in `tools/arrange.html`): kept in the folder, not shown anywhere on the site. Filtered once at the top of `js/site.js`; `findAnyPhoto` (Contact background) still sees them.
 - **Order is Justin's, by hand**, set with `tools/arrange.html` (drag and drop with a live side-by-side preview of the real page, desktop/phone; saves to `data/photos.js`). `add_photos.py` puts new photos at the top and never reorders. Don't sort by date.
