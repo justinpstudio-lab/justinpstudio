@@ -292,10 +292,13 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 }
 
 .hero-text p + p { margin-top: 0.6em; }
+.hero-text p.hero-gap { margin-top: 3.2em; }  /* two blank lines above (Contact blocks); 1 line = 1.6em */
+.hero-label { border-bottom: 1px solid rgba(255, 255, 255, 0.6); }  /* same underline as the email link */
+@media (max-width: 640px) { .hero-text { margin-left: 0; } }  /* phones: no indent, so long lines fit */
 
 /* Contact: text sits in the upper third, clear of the horizon */
 #contact-hero,
-#notfound-hero { align-items: flex-start; padding-top: calc(var(--header-h) + 16vh); }
+#notfound-hero { align-items: flex-start; padding-top: calc(var(--header-h) + 9vh); }
 .hero-text a { border-bottom: 1px solid rgba(255, 255, 255, 0.6); }
 .hero-text a:hover { border-bottom-color: #fff; }
 
