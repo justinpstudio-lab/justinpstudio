@@ -47,6 +47,7 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
   position: sticky;
   top: 0;
   z-index: 50;
+  transform: translateZ(0);  /* own layer: iOS Safari otherwise lets the map paint over the menu */
   height: var(--header-h);
   padding: 0 var(--page-x);
   display: flex;
@@ -621,7 +622,15 @@ button { font: inherit; color: inherit; background: none; border: none; cursor: 
 
 /* ---------------- Map page ---------------- */
 
-.map-wrap { position: relative; height: calc(100svh - var(--header-h)); }
+.map-wrap {
+  position: relative;
+  height: calc(100svh - var(--header-h));
+  /* Keep Leaflet's own z-index layers (up to 1000) and the map viewer
+     inside the map, so the menu dropdown and the photo lightbox
+     always sit on top of it. */
+  z-index: 0;
+  isolation: isolate;
+}
 #map { position: absolute; inset: 0; background: #f2f2f0; }
 
 .map-filters {
